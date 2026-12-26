@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Full-Stack Developer & Software Engineer</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root {
+    --bg: #020617;
+    --cyan: #22d3ee;
+    --cyan-soft: rgba(34, 211, 238, 0.9);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: rgba(34, 211, 238, 0.3); }
+
+  /* ---------- Ambient background ---------- */
+  .bg-glow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .bg-glow::before {
+    content: ""; position: absolute; top: -160px; left: 50%; transform: translateX(-50%);
+    width: 760px; height: 500px; border-radius: 50%;
+    background: rgba(34, 211, 238, 0.07); filter: blur(120px);
+  }
+  .bg-glow::after {
+    content: ""; position: absolute; bottom: -80px; right: -10%;
+    width: 520px; height: 380px; border-radius: 50%;
+    background: rgba(99, 102, 241, 0.06); filter: blur(110px);
+  }
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- Custom cursor glow ---------- */
+  #cursor-glow {
+    position: fixed; top: 0; left: 0; z-index: 1; pointer-events: none;
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(34, 211, 238, 0.07), transparent 60%);
+    will-change: transform;
+  }
+  @media (pointer: coarse) { #cursor-glow { display: none; } }
+
+  /* ---------- Scroll progress bar ---------- */
+  #progress {
+    position: fixed; top: 0; left: 0; z-index: 60;
+    height: 2.5px; width: 0%;
+    background: linear-gradient(to right, #22d3ee, #67e8f9);
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.6);
+  }
+
+  /* ---------- Layout ---------- */
+  .container { position: relative; z-index: 2; max-width: 64rem; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* ---------- Scroll reveal ---------- */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ================= NAVBAR ================= */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgba(2, 6, 23, 0.65);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .nav-inner {
+    max-width: 64rem; margin: 0 auto; padding: 0.9rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; color: #fff; text-decoration: none; }
+  .logo span { color: var(--cyan); }
+  .nav-links { display: flex; gap: 1.75rem; align-items: center; }
+  .nav-links a { font-size: 0.85rem; color: var(--muted); text-decoration: none; transition: color 0.2s ease; position: relative; }
+  .nav-links a::after {
+    content: ""; position: absolute; left: 0; bottom: -4px; height: 1px; width: 0;
+    background: var(--cyan); transition: width 0.25s var(--ease);
+  }
+  .nav-links a:hover { color: #fff; }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.45rem 0.95rem; border-radius: 0.5rem; font-size: 0.8rem; font-weight: 600;
+    border: 1px solid rgba(34, 211, 238, 0.35); color: var(--cyan);
+    background: rgba(34, 211, 238, 0.08); text-decoration: none; transition: all 0.2s ease;
+    cursor: pointer; font-family: inherit;
+  }
+  .nav-cta:hover { background: rgba(34, 211, 238, 0.18); box-shadow: 0 0 20px rgba(34, 211, 238, 0.2); }
+  .nav-cta svg { width: 0.85rem; height: 0.85rem; }
+  @media (max-width: 560px) { .nav-links a:not(.nav-cta) { display: none; } }
+
+  /* ================= HERO ================= */
+  .hero {
+    min-height: 100vh; display: grid; align-items: center;
+    grid-template-columns: 1fr; gap: 3rem; padding: 8rem 0 5rem;
+  }
+  @media (min-width: 860px) { .hero { grid-template-columns: 1.1fr 0.9fr; gap: 3.5rem; padding: 6rem 0 4rem; } }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--cyan-soft);
+    border: 1px solid rgba(34, 211, 238, 0.25); border-radius: 999px;
+    padding: 0.4rem 0.9rem; background: rgba(34, 211, 238, 0.06); margin-bottom: 1.5rem;
+  }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  h1 { font-size: clamp(2.4rem, 5.5vw, 3.9rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em; color: #fff; }
+  h1 .gradient { background: linear-gradient(to right, #67e8f9, #99f6e4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  .bio { margin-top: 1.5rem; max-width: 34rem; font-size: 1.05rem; line-height: 1.75; color: var(--muted); }
+  .hero-actions { margin-top: 2.25rem; display: flex; flex-wrap: wrap; gap: 0.9rem; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.7rem 1.25rem; border-radius: 0.6rem;
+    font-size: 0.9rem; font-weight: 600; text-decoration: none; transition: all 0.25s ease;
+    cursor: pointer; font-family: inherit; border: none;
+  }
+  .btn svg { width: 1rem; height: 1rem; }
+  .btn .arrow { width: 0.9rem; height: 0.9rem; transition: transform 0.2s ease; }
+  .btn:hover .arrow { transform: translate(2px, -2px); }
+  .btn-primary { border: 1px solid rgba(34, 211, 238, 0.35); background: rgba(34, 211, 238, 0.1); color: var(--cyan); }
+  .btn-primary:hover { background: rgba(34, 211, 238, 0.2); box-shadow: 0 0 28px rgba(34, 211, 238, 0.3); transform: translateY(-2px); }
+  .btn-ghost { border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04); color: var(--text); }
+  .btn-ghost:hover { border-color: rgba(255, 255, 255, 0.3); color: #fff; transform: translateY(-2px); }
+
+  /* ---------- Terminal ---------- */
+  .terminal-wrap { display: grid; place-items: center; }
+  .terminal {
+    position: relative; width: min(430px, 100%);
+    border-radius: 0.9rem; overflow: hidden;
+    border: 1px solid rgba(34, 211, 238, 0.22);
+    background: rgba(8, 15, 32, 0.85);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 24px 70px -20px rgba(0, 0, 0, 0.65), 0 0 50px rgba(34, 211, 238, 0.08);
+    animation: floaty 6s ease-in-out infinite; cursor: pointer;
+  }
+  @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .terminal::after {
+    content: ""; position: absolute; inset: -40px; z-index: -1; border-radius: 2rem;
+    background: radial-gradient(circle, rgba(34, 211, 238, 0.14), transparent 65%); filter: blur(24px);
+  }
+  .terminal-bar {
+    display: flex; align-items: center; gap: 0.45rem;
+    padding: 0.7rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .terminal-bar .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+  .terminal-bar .title {
+    margin-left: auto; margin-right: auto; transform: translateX(-14px);
+    font-size: 0.72rem; color: #475569; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .terminal-body {
+    padding: 1.1rem 1.1rem 1.3rem; min-height: 240px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.82rem; line-height: 1.85;
+  }
+  .t-line { white-space: pre-wrap; word-break: break-word; }
+  .t-prompt { color: var(--cyan); font-weight: 700; user-select: none; }
+  .t-cmd { color: #e2e8f0; }
+  .t-out { color: #7dd3fc; }
+  .t-out.dim { color: #64748b; }
+  .t-out.ok { color: #34d399; }
+  .t-cursor {
+    display: inline-block; width: 8px; height: 1em;
+    background: var(--cyan); vertical-align: -0.15em; margin-left: 2px;
+    animation: blink 1s steps(1) infinite;
+    box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ================= SECTIONS ================= */
+  section { padding: 5rem 0; }
+  .section-title { display: flex; align-items: center; gap: 0.75rem; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; color: #fff; margin-bottom: 0.6rem; }
+  .section-title .rule { height: 1px; flex: 1; background: linear-gradient(to right, rgba(34, 211, 238, 0.4), transparent); }
+  .section-sub { font-size: 0.95rem; color: var(--muted); margin-bottom: 2.5rem; }
+
+  /* ================= ABOUT (centered) ================= */
+  .about-card {
+    max-width: 44rem; margin: 0 auto; text-align: center;
+    border-radius: 1.1rem; border: 1px solid var(--card-border);
+    background: rgba(255, 255, 255, 0.04); backdrop-filter: blur(16px);
+    padding: 2.25rem 2rem;
+  }
+  .about-card h3 { font-size: 1.1rem; font-weight: 650; color: #fff; margin-bottom: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+  .about-card h3 svg { width: 1.1rem; height: 1.1rem; color: var(--cyan); }
+  .about-card p { font-size: 0.95rem; line-height: 1.75; color: var(--muted); }
+  .about-card p + p { margin-top: 0.9rem; }
+  .about-stats { display: flex; gap: 1.75rem; margin-top: 1.6rem; flex-wrap: wrap; justify-content: center; }
+  .about-stat .num { font-size: 1.6rem; font-weight: 800; color: #fff; }
+  .about-stat .num em { color: var(--cyan); font-style: normal; }
+  .about-stat .lbl { font-size: 0.75rem; color: #64748b; margin-top: 0.15rem; }
+
+  /* ================= TESTIMONIAL ================= */
+  .quote-card {
+    position: relative; margin: 1.75rem auto 0; max-width: 44rem;
+    border-radius: 1.1rem; border: 1px solid rgba(34, 211, 238, 0.18);
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.05), rgba(255, 255, 255, 0.03));
+    backdrop-filter: blur(16px); padding: 2rem 2rem 1.6rem;
+  }
+  .quote-card .qmark { position: absolute; top: 1.1rem; left: 1.4rem; width: 2.2rem; height: 2.2rem; color: rgba(34, 211, 238, 0.3); }
+  .quote-card blockquote { font-size: 1.08rem; line-height: 1.7; color: #cbd5e1; padding-left: 3rem; font-style: italic; }
+  .quote-attr { margin-top: 1.25rem; padding-left: 3rem; display: flex; align-items: center; gap: 0.8rem; }
+  .quote-attr .avatar {
+    width: 2.4rem; height: 2.4rem; border-radius: 50%;
+    display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; color: #02222b;
+    background: linear-gradient(135deg, #67e8f9, #22d3ee);
+  }
+  .quote-attr .who { font-size: 0.88rem; font-weight: 600; color: #fff; }
+  .quote-attr .role { font-size: 0.78rem; color: #64748b; }
+
+  /* ================= PROJECT GRID ================= */
+  .grid { display: grid; gap: 1.75rem; }
+  @media (min-width: 768px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+  .tilt-card {
+    position: relative; height: 100%; cursor: pointer;
+    border-radius: 1.1rem; border: 1px solid var(--card-border);
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0);
+    transition: transform 0.3s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+    will-change: transform;
+  }
+  .tilt-card:hover { border-color: rgba(34, 211, 238, 0.3); box-shadow: 0 24px 60px -15px rgba(34, 211, 238, 0.22); }
+  .card-glow {
+    position: absolute; inset: 0; border-radius: 1.1rem; pointer-events: none;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 211, 238, 0.11), transparent 65%);
+    opacity: 0; transition: opacity 0.3s ease;
+  }
+  .tilt-card:hover .card-glow { opacity: 1; }
+  .card-inner { position: relative; display: flex; flex-direction: column; height: 100%; padding: 1.4rem; }
+
+  .thumb {
+    position: relative; height: 11rem; margin-bottom: 1.25rem;
+    border-radius: 0.8rem; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1);
+    display: grid; place-items: center;
+  }
+  .thumb.queueless { background: linear-gradient(135deg, rgba(34,211,238,0.28), rgba(56,189,248,0.08) 50%, rgba(99,102,241,0.18)); }
+  .thumb.SkillProof  { background: linear-gradient(135deg, rgba(20,184,166,0.24), rgba(34,211,238,0.08) 50%, rgba(59,130,246,0.18)); }
+  .thumb img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: top center;
+    transition: transform 0.5s var(--ease);
+  }
+  .tilt-card:hover .thumb img { transform: scale(1.05); }
+
+  .card-actions { position: absolute; top: 0.7rem; right: 0.7rem; display: flex; gap: 0.45rem; z-index: 2; }
+  .icon-btn {
+    display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border-radius: 0.55rem;
+    border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(2, 6, 23, 0.65);
+    backdrop-filter: blur(8px); color: var(--text); text-decoration: none;
+    transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .icon-btn svg { width: 0.95rem; height: 0.95rem; }
+  .icon-btn:hover { transform: scale(1.12); border-color: rgba(34, 211, 238, 0.55); color: var(--cyan); }
+
+  .card-title { font-size: 1.2rem; font-weight: 650; letter-spacing: -0.01em; color: #fff; }
+  .card-tagline { margin: 0.25rem 0 0.7rem; font-size: 0.85rem; font-weight: 500; }
+  .queueless-text { color: #67e8f9; } .SkillProof-text { color: #5eead4; }
+  .card-desc { flex: 1; margin-bottom: 1.2rem; font-size: 0.875rem; line-height: 1.65; color: var(--muted); }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1rem; }
+  .badge {
+    border-radius: 999px; padding: 0.22rem 0.7rem;
+    border: 1px solid rgba(34, 211, 238, 0.2); background: rgba(34, 211, 238, 0.07);
+    font-size: 0.68rem; font-weight: 500; letter-spacing: 0.03em; color: rgba(165, 243, 252, 0.9);
+  }
+  .case-link { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 600; color: var(--cyan); text-decoration: none; }
+  .case-link svg { width: 0.9rem; height: 0.9rem; transition: transform 0.2s ease; }
+  .tilt-card:hover .case-link svg { transform: translateX(3px); }
+
+  /* ================= SKILLS MARQUEE ================= */
+  .marquee {
+    overflow: hidden; margin-top: 3rem; padding: 0.9rem 0;
+    border-top: 1px solid rgba(255,255,255,0.07); border-bottom: 1px solid rgba(255,255,255,0.07);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+  .marquee-track { display: flex; gap: 3rem; width: max-content; animation: scroll 26s linear infinite; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+  .marquee span {
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    font-size: 0.85rem; font-weight: 600; letter-spacing: 0.06em;
+    color: #475569; text-transform: uppercase; white-space: nowrap;
+  }
+  .marquee span svg { width: 0.9rem; height: 0.9rem; color: rgba(34,211,238,0.5); }
+
+  /* ================= MODALS ================= */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(2, 6, 23, 0.75); backdrop-filter: blur(8px);
+    display: grid; place-items: center; padding: 1.25rem;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+  .modal {
+    width: 100%; max-width: 36rem; max-height: 85vh; overflow-y: auto;
+    border-radius: 1.1rem; border: 1px solid rgba(34, 211, 238, 0.2);
+    background: rgba(8, 15, 32, 0.92); backdrop-filter: blur(20px);
+    padding: 2rem; position: relative;
+    transform: translateY(24px) scale(0.97); transition: transform 0.35s var(--ease);
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+  }
+  .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+  .modal-close {
+    position: absolute; top: 1rem; right: 1rem;
+    display: grid; place-items: center; width: 2.2rem; height: 2.2rem;
+    border-radius: 0.55rem; border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05); color: var(--muted); cursor: pointer; transition: all 0.2s ease;
+  }
+  .modal-close svg { width: 1rem; height: 1rem; }
+  .modal-close:hover { color: #fff; border-color: rgba(34,211,238,0.5); }
+
+  /* Case study */
+  .modal .m-tag { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--cyan); margin-bottom: 0.4rem; }
+  .modal h3 { font-size: 1.6rem; font-weight: 750; color: #fff; letter-spacing: -0.02em; margin-bottom: 1.25rem; }
+  .modal .m-block { margin-bottom: 1.25rem; }
+  .modal .m-block h4 {
+    display: flex; align-items: center; gap: 0.45rem;
+    font-size: 0.82rem; font-weight: 650; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #67e8f9; margin-bottom: 0.45rem;
+  }
+  .modal .m-block h4 svg { width: 0.95rem; height: 0.95rem; }
+  .modal .m-block p { font-size: 0.92rem; line-height: 1.7; color: var(--muted); }
+  .modal .m-outcome { border-left: 2.5px solid var(--cyan); padding: 0.65rem 0 0.65rem 1rem; border-radius: 0 0.5rem 0.5rem 0; background: rgba(34, 211, 238, 0.05); }
+  .modal .m-links { display: flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap; }
+
+  /* ================= RESUME / CV MODAL ================= */
+  .resume { max-width: 42rem; }
+  .resume-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+  .resume-name { font-size: 1.8rem; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
+  .resume-role { font-size: 0.9rem; color: var(--cyan); font-weight: 600; margin-top: 0.2rem; }
+  .resume-contact { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.8rem; color: var(--muted); }
+  .resume-contact span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .resume-contact svg { width: 0.85rem; height: 0.85rem; color: var(--cyan); }
+  .resume-hr { height: 1px; background: linear-gradient(to right, rgba(34,211,238,0.35), transparent); margin: 1.25rem 0; }
+  .resume h4 {
+    display: flex; align-items: center; gap: 0.45rem;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    color: #67e8f9; margin-bottom: 0.8rem;
+  }
+  .resume h4 svg { width: 0.95rem; height: 0.95rem; }
+  .resume section { padding: 0 0 1.25rem; }
+  .resume .exp-item { margin-bottom: 1rem; }
+  .resume .exp-top { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .resume .exp-title { font-size: 0.95rem; font-weight: 650; color: #fff; }
+  .resume .exp-co { font-size: 0.82rem; color: var(--cyan-soft); font-weight: 500; }
+  .resume .exp-date { font-size: 0.75rem; color: #64748b; }
+  .resume .exp-item ul { margin: 0.4rem 0 0 1.1rem; }
+  .resume .exp-item li { font-size: 0.85rem; line-height: 1.6; color: var(--muted); }
+  .resume .r-skills { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .resume .r-links { display: flex; gap: 0.75rem; margin-top: 0.5rem; flex-wrap: wrap; }
+
+  /* ================= CONTACT FORM ================= */
+  .contact-form { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1.5rem; max-width: 30rem; }
+  .field label { display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; margin-bottom: 0.35rem; }
+  .field input, .field textarea {
+    width: 100%; padding: 0.7rem 0.9rem; border-radius: 0.55rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text); font-size: 0.9rem; font-family: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    resize: vertical;
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none; border-color: rgba(34, 211, 238, 0.5);
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+  }
+  .field input::placeholder, .field textarea::placeholder { color: #475569; }
+  .form-status { font-size: 0.85rem; min-height: 1.2rem; }
+  .form-status.ok { color: #34d399; }
+  .form-status.err { color: #f87171; }
+
+  /* ================= FOOTER ================= */
+  footer { position: relative; z-index: 2; border-top: 1px solid rgba(255, 255, 255, 0.08); padding: 4.5rem 0 2.5rem; margin-top: 2rem; }
+  footer h2 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+  footer .sub { margin-top: 0.6rem; font-size: 0.95rem; color: var(--muted); max-width: 26rem; }
+  .copyright { margin-top: 3.5rem; font-size: 0.78rem; color: #475569; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+  body.modal-open { overflow: hidden; }
+</style>
+</head>
+<body>
+  <div id="progress"></div>
+  <div id="cursor-glow"></div>
+  <div class="bg-glow"></div>
+  <div class="grain"></div>
+
+  <!-- ================= NAVBAR ================= -->
+  <nav>
+    <div class="nav-inner">
+      <a class="logo" href="#top">Frances<span>.</span>dev</a>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#work">Work</a>
+        <a href="#contact">Contact</a>
+        <button class="nav-cta" id="hireBtn"><i data-lucide="file-text"></i> Hire me</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" id="top">
+    <!-- ================= HERO ================= -->
+    <div class="hero">
+      <div class="reveal">
+        <p class="eyebrow"><span class="dot"></span> Available for new projects</p>
+        <h1>Full-Stack Developer <span class="gradient">&amp; Software Engineer</span></h1>
+        <p class="bio">
+          I design and build modern web applications, robust APIs, and mobile
+          tools — turning complex problems into fast, elegant products that
+          people love to use.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#work">View my work <i data-lucide="arrow-down" class="arrow"></i></a>
+        </div>
+      </div>
+
+      <!-- ============ ANIMATED TERMINAL ============ -->
+      <div class="terminal-wrap reveal">
+        <div class="terminal" id="terminal">
+          <div class="terminal-bar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="title">francesportfolio: ~</span>
+          </div>
+          <div class="terminal-body" id="terminalBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ABOUT (centered) ================= -->
+    <section id="about" class="reveal">
+      <h2 class="section-title">About me <span class="rule"></span></h2>
+      <p class="section-sub" style="text-align:center;">A quick introduction — and the receipts to back it up.</p>
+
+      <div class="about-card">
+        <h3><i data-lucide="user"></i> The short version</h3>
+        <p>
+          I'm a software engineer who cares about the whole product — not just
+          the code. I like the messy middle of a project: understanding what
+          users actually need, designing an API that won't need rewriting in
+          six months, and shipping interfaces that feel effortless.
+        </p>
+        <p>
+          When I'm not building, I'm usually reading about system design,
+          contributing to open source, or teaching a friend to debug
+          their first JavaScript error.
+        </p>
+        <div class="about-stats">
+          <div class="about-stat"><div class="num">5<em>+</em></div><div class="lbl">Years building</div></div>
+          <div class="about-stat"><div class="num">20<em>+</em></div><div class="lbl">Projects shipped</div></div>
+          <div class="about-stat"><div class="num">2</div><div class="lbl">Products in production</div></div>
+        </div>
+      </div>
+
+      <div class="quote-card">
+        <i data-lucide="quote" class="qmark"></i>
+        <blockquote>
+          Rare combination of engineering rigor and product sense — shipped
+          QueueLess end-to-end and still found time to make the onboarding
+          flow delightful. Any team would be lucky to have them.
+        </blockquote>
+        <div class="quote-attr">
+          <div class="avatar">SM</div>
+          <div>
+            <div class="who">Sarah Mensah</div>
+            <div class="role">Product Lead, QueueLess</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROJECTS ================= -->
+    <section id="work" class="reveal">
+      <h2 class="section-title">Selected Work <span class="rule"></span></h2>
+      <p class="section-sub">Click any card to read the full case study.</p>
+
+      <div class="grid">
+        <!-- QueueLess -->
+        <article class="tilt-card" data-project="queueless">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="thumb queueless">
+              <!-- 👉 Add your screenshot: save the image next to this file and update src -->
+              <img src="./images/queueless.png" alt="QueueLess preview" onerror="this.style.display='none'" />
+              <div class="card-actions">
+                <a class="icon-btn" href="https://queueless-frontend-4zb4.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open QueueLess live demo"><i data-lucide="external-link"></i></a>
+              </div>
+            </div>
+            <h3 class="card-title">QueueLess</h3>
+            <p class="card-tagline queueless-text">Smart virtual queue management with real-time tracking.</p>
+            <p class="card-desc">
+              A virtual queue platform that lets customers join queues remotely,
+              track their position in real time, and receive live status
+              notifications — eliminating physical waiting entirely.
+            </p>
+            <div class="badges">
+              <span class="badge">React</span><span class="badge">TypeScript</span>
+              <span class="badge">Node.js</span><span class="badge">PostgreSQL</span>
+              <span class="badge">WebSockets</span>
+            </div>
+            <span class="case-link">Read case study <i data-lucide="arrow-right"></i></span>
+          </div>
+        </article>
+
+        <!-- SkillProof -->
+        <article class="tilt-card" data-project="SkillProof">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="thumb SkillProof">
+              <!-- 👉 Add your screenshot: save the image next to this file and update src -->
+              <img src="./Gemini_Generated_Image_b1eunkb1eunkb1eu.jpg" alt="SkillProof preview" onerror="this.style.display='none'" />
+              <div class="card-actions">
+                <a class="icon-btn" href="https://skillproof-taupe.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open SkillProof live demo"><i data-lucide="external-link"></i></a>
+              </div>
+            </div>
+            <h3 class="card-title">SkillProof</h3>
+            <p class="card-tagline SkillProof-text">Community repair marketplace with verified technicians.</p>
+            <p class="card-desc">
+              A marketplace connecting repair requests with verified local
+              technicians. Features job bidding, technician profiles with
+              ratings, in-app messaging, and secure job tracking.
+            </p>
+            <div class="badges">
+              <span class="badge">React</span><span class="badge">TypeScript</span>
+              <span class="badge">Express</span><span class="badge">PostgreSQL</span>
+              <span class="badge">Prisma</span>
+            </div>
+            <span class="case-link">Read case study <i data-lucide="arrow-right"></i></span>
+          </div>
+        </article>
+
+        <!-- School Management System -->
+        <article class="tilt-card" data-project="School Management System">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="thumb SchoolManagementSystem">
+              <!-- 👉 Add your screenshot: save the image next to this file and update src -->
+              <img src="./images/school management.png" alt="School Management System preview" onerror="this.style.display='none'" />
+              <div class="card-actions">
+                <a class="icon-btn" href="https://techgirl101.pythonanywhere.com/" target="_blank" rel="noopener noreferrer" aria-label="Open School Management System live demo"><i data-lucide="external-link"></i></a>
+              </div>
+            </div>
+            <h3 class="card-title">School Management System</h3>
+            <p class="card-tagline SchoolManagementSystem-text">Streamlined school administration with real-time data management.</p>
+            <p class="card-desc">
+              A comprehensive solution for managing school operations, including student records, attendance tracking, and academic performance analysis.
+            </p>
+            <div class="badges">
+              <span class="badge">Python</span><span class="badge">Django</span>
+              <span class="badge">PostgreSQL</span> <span class="badge">Bootstrap</span>
+              <span class="badge">REST API</span> <span class="badge">PythonAnywhere</span>
+            </div>
+            <span class="case-link">Read case study <i data-lucide="arrow-right"></i></span>
+          </div>
+        </article>
+
+        <!-- ExamAI -->
+
+        <article class="tilt-card" data-project="ExamAI">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="thumb ExamAI">
+              <!-- 👉 Add your screenshot: save the image next to this file and update src -->
+              <img src="./images/waec prepapp.png" alt="ExamAI preview" onerror="this.style.display='none'" />
+              <div class="card-actions">
+                <a class="icon-btn" href="https://waec-xi.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open ExamAI live demo"><i data-lucide="external-link"></i></a>
+              </div>
+            </div>
+            <h3 class="card-title">ExamAI</h3>
+            <p class="card-tagline ExamAI-text">AI-powered exam preparation and practice platform.</p>
+            <p class="card-desc">
+              A cutting-edge solution for students to prepare for exams with personalized study plans and intelligent practice questions.
+            </p>
+            <div class="badges">
+              <span class="badge">TypeScript</span><span class="badge">React</span>
+              <span class="badge">Next.js</span> <span class="badge">Tailwind CSS</span>
+              <span class="badge">AI Study Plans</span> <span class="badge">Practice Questions</span>
+            </div>
+            <span class="case-link">Read case study <i data-lucide="arrow-right"></i></span>
+          </div>
+        </article>
+
+        <!-- Prep-pal -->
+
+        <article class="tilt-card" data-project="Prep-pal">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="thumb Prep-pal">
+              <!-- 👉 Add your screenshot: save the image next to this file and update src -->
+              <img src="./images/prepApp.png" alt="Prep-pal preview" onerror="this.style.display='none'" />
+              <div class="card-actions">
+                <a class="icon-btn" href="https://prep-pal-dusky.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open Prep-pal live demo"><i data-lucide="external-link"></i></a>
+              </div>
+            </div>
+            <h3 class="card-title">Prep-pal</h3>
+            <p class="card-tagline Prep-pal-text">Personalized study assistant for students.</p>
+            <p class="card-desc">
+              A user-friendly application that helps students manage their study schedule and track their progress.
+            </p>
+            <div class="badges">
+              <span class="badge">TypeScript</span><span class="badge">React</span>
+              <span class="badge">Next.js</span><span class="badge">Tailwind CSS</span>
+              <span class="badge">Firebase</span><span class="badge">AI Integration</span>
+            </div>
+            <span class="case-link">Read case study <i data-lucide="arrow-right"></i></span>
+          </div>
+        </article>
+
+        <!-- Neuro-Matcher -->
+
+        <article class="tilt-card" data-project="Neuro-Matcher">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="thumb Neuro-Matcher">
+              <!-- 👉 Add your screenshot: save the image next to this file and update src -->
+              <img src="./images/bolt neuro matcher.png" alt="Neuro-Matcher preview" onerror="this.style.display='none'" />
+              <div class="card-actions">
+                <a class="icon-btn" href="https://neural-matcher-game-5x1s.bolt.host/" target="_blank" rel="noopener noreferrer" aria-label="Open Neuro-Matcher live demo"><i data-lucide="external-link"></i></a>
+              </div>
+            </div>
+            <h3 class="card-title">Neuro-Matcher</h3>
+            <p class="card-tagline Neuro-Matcher-text">AI-powered brain training application.</p>
+            <p class="card-desc">
+              A cutting-edge application that uses artificial intelligence to provide personalized brain training exercises.
+            </p>
+            <div class="badges">
+              <span class="badge">TypeScript</span><span class="badge">React</span>
+              <span class="badge">Next.js</span> <span class="badge">Tailwind CSS</span>
+              <span class="badge">Firebase</span> <span class="badge">AI Integration</span>
+            </div>
+            <span class="case-link">Read case study <i data-lucide="arrow-right"></i></span>
+          </div>
+        </article>
+
+        <!-- Universal Media Extractor -->
+        <article class="tilt-card" data-project="Universal Media Extractor">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="thumb Universal Media Extractor">
+              <!-- 👉 Add your screenshot: save the image next to this file and update src -->
+              <img src="./images/media extractor.png" alt="Universal Media Extractor preview" onerror="this.style.display='none'" />
+              <div class="card-actions">
+                <a class="icon-btn" href="https://universal-media-extractor.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open Universal Media Extractor live demo"><i data-lucide="external-link"></i></a>
+              </div>
+            </div>
+            <h3 class="card-title">Universal Media Extractor</h3>
+            <p class="card-tagline Universal Media Extractor-text">AI-powered media extraction tool.</p>
+            <p class="card-desc">
+              A cutting-edge application that uses artificial intelligence to extract and process various types of media content.
+            </p>
+            <div class="badges">
+              <span class="badge">TypeScript</span><span class="badge">React</span>
+              <span class="badge">Next.js</span> <span class="badge">Tailwind CSS</span>
+              <span class="badge">Firebase</span> <span class="badge">AI Integration</span>
+            </div>
+            <span class="case-link">Read case study <i data-lucide="arrow-right"></i></span>
+          </div>
+        </article>
+
+        <!-- 3d-Car-Display -->
+
+        <article class="tilt-card" data-project="3D Car Display">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="thumb 3d-car-display">
+              <!-- 👉 Add your screenshot: save the image next to this file and update src -->
+              <img src="./images/3d-car.png" alt="3D Car Display preview" onerror="this.style.display='none'" />
+              <div class="card-actions">
+                <a class="icon-btn" href="https://3d-car-display.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open 3D Car Display live demo"><i data-lucide="external-link"></i></a>
+              </div>
+            </div>
+            <h3 class="card-title">3D Car Display</h3>
+            <p class="card-tagline 3d-car-display-text">Interactive 3D vehicle showcase.</p>
+            <p class="card-desc">
+              An interactive 3D car showcase that lets users explore detailed vehicle models and view the experience from multiple angles in a polished, responsive interface.
+            </p>
+            <div class="badges">
+              <span class="badge">React</span> <span class="badge">Vite</span>
+              <span class="badge">Tailwind CSS</span>
+              <span class="badge">Supabase</span>
+            </div>
+            <span class="case-link">Read case study <i data-lucide="arrow-right"></i></span>
+          </div>
+        </article>
+
+        <!-- District Gym Site -->
+
+        <article class="tilt-card" data-project="District Gym">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="thumb 3d-car-display">
+              <!-- 👉 Add your screenshot: save the image next to this file and update src -->
+              <img src="./images/Gym site.png" alt="3D Car Display preview" onerror="this.style.display='none'" />
+              <div class="card-actions">
+                <a class="icon-btn" href="https://iron-gym-site.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open 3D Car Display live demo"><i data-lucide="external-link"></i></a>
+              </div>
+            </div>
+            <h3 class="card-title">Iron District</h3>
+            <p class="card-tagline 3d-car-display-text">Boxing &amp; fitness for East London.</p>
+            <p class="card-desc">
+              A responsive gym website presenting boxing, kickboxing, Muay Thai and strength &amp; conditioning classes with clear information and an energetic brand experience.
+            </p>
+            <div class="badges">
+              <span class="badge">React</span> <span class="badge">Vite</span>
+              <span class="badge">Tailwind CSS</span>
+              <span class="badge">Supabase</span>
+            </div>
+            <span class="case-link">Read case study <i data-lucide="arrow-right"></i></span>
+          </div>
+        </article>
+
+        <!-- flight booking system -->
+
+        <article class="tilt-card" data-project="Flight Booking System">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="thumb flight-booking">
+              <img src="./images/bookingsite.png" alt="Ola's Airline &amp; Co flight booking website preview" onerror="this.style.display='none'" />
+              <div class="card-actions">
+                <a class="icon-btn" href="https://ola-airline-co.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open Ola's Airline &amp; Co live demo"><i data-lucide="external-link"></i></a>
+              </div>
+            </div>
+            <h3 class="card-title">Flight Booking System</h3>
+            <p class="card-tagline">A streamlined airline booking experience.</p>
+            <p class="card-desc">
+              A responsive travel and airline website for discovering destinations, planning trips and exploring flight booking options.
+            </p>
+            <div class="badges">
+              <span class="badge">HTML</span> <span class="badge">CSS</span>
+              <span class="badge">JavaScript</span>
+              <span class="badge">Python</span>
+            </div>
+            <span class="case-link">Read case study <i data-lucide="arrow-right"></i></span>
+          </div>
+        </article>
+
+
+      </div>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track" id="marqueeTrack">
+          <span><i data-lucide="chevron-right"></i> React</span>
+          <span><i data-lucide="chevron-right"></i> TypeScript</span>
+          <span><i data-lucide="chevron-right"></i> Node.js</span>
+          <span><i data-lucide="chevron-right"></i> PostgreSQL</span>
+          <span><i data-lucide="chevron-right"></i> API Design</span>
+          <span><i data-lucide="chevron-right"></i> Mobile</span>
+          <span><i data-lucide="chevron-right"></i> Python</span>
+          <span><i data-lucide="chevron-right"></i> Django</span>
+          <span><i data-lucide="chevron-right"></i> Bootstrap</span>
+          <span><i data-lucide="chevron-right"></i> REST API</span>
+          <span><i data-lucide="chevron-right"></i> PythonAnywhere</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER + CONTACT FORM ================= -->
+  <footer id="contact">
+    <div class="container">
+      <div class="reveal">
+        <h2>Let's build something great.</h2>
+        <p class="sub">Have a project in mind or just want to say hi? Send me a message below.</p>
+
+        <!-- Contact form — wired to FormSubmit -->
+        <form class="contact-form" id="contactForm" novalidate>
+          <div class="field">
+            <label for="cfName">Name</label>
+            <input id="cfName" name="FNAME" type="text" placeholder="Your name" required />
+          </div>
+          <div class="field">
+            <label for="cfEmail">Email</label>
+            <input id="cfEmail" name="EMAIL" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="cfMessage">Message</label>
+            <textarea id="cfMessage" name="MESSAGE" rows="4" placeholder="Tell me about your project..." required></textarea>
+          </div>
+          <div>
+            <button class="btn btn-primary" type="submit"><i data-lucide="send"></i> Send message</button>
+          </div>
+          <p class="form-status" id="formStatus"></p>
+        </form>
+      </div>
+
+      <div class="copyright">
+        <span>© <span id="year"></span> — Built with HTML, CSS &amp; JavaScript.</span>
+        <span>Designed & engineered with care.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= CASE-STUDY MODAL ================= -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button class="modal-close" data-close aria-label="Close case study"><i data-lucide="x"></i></button>
+      <p class="m-tag" id="mTag"></p>
+      <h3 id="mTitle"></h3>
+      <div class="m-block">
+        <h4><i data-lucide="target"></i> The problem</h4>
+        <p id="mProblem"></p>
+      </div>
+      <div class="m-block">
+        <h4><i data-lucide="user-check"></i> My role</h4>
+        <p id="mRole"></p>
+      </div>
+      <div class="m-block">
+        <h4><i data-lucide="cpu"></i> Technical challenge</h4>
+        <p id="mChallenge"></p>
+      </div>
+      <div class="m-block m-outcome">
+        <h4><i data-lucide="trending-up"></i> Outcome</h4>
+        <p id="mOutcome"></p>
+      </div>
+      <div class="m-links">
+        <a class="btn btn-primary" id="mLive" href="#" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i> Live app</a>
+        <a class="btn btn-ghost" id="mRepo" href="#" target="_blank" rel="noopener noreferrer"><i data-lucide="github"></i> Source code</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RESUME / CV MODAL ================= -->
+  <div class="modal-backdrop" id="resumeBackdrop" role="dialog" aria-modal="true">
+    <div class="modal resume">
+      <button class="modal-close" data-close aria-label="Close resume"><i data-lucide="x"></i></button>
+
+      <div class="resume-head">
+        <div>
+          <div class="resume-name">Frances O.</div>
+          <div class="resume-role">Full-Stack Developer & Software Engineer</div>
+        </div>
+        <div class="resume-contact">
+          <span><i data-lucide="mail"></i> francesmbah45@gmail.com</span>
+          <!-- <span><i data-lucide="github"></i> github.com/yourusername</span> -->
+          <span><i data-lucide="map-pin"></i> Port Harcourt, Nigeria</span>
+        </div>
+      </div>
+
+      <div class="resume-hr"></div>
+
+      <section>
+        <h4><i data-lucide="user"></i> Profile</h4>
+        <p style="font-size:0.9rem; line-height:1.7; color:var(--muted);">
+          Full-stack engineer with 5+ years of experience shipping web applications,
+          APIs, and mobile tools. I own products end-to-end — from discovery and
+          architecture to deployment — with a focus on real-time systems and
+          clean, maintainable code.
+        </p>
+      </section>
+
+      <section>
+        <h4><i data-lucide="briefcase"></i> Experience</h4>
+        <div class="exp-item">
+          <div class="exp-top">
+            <div>
+              <div class="exp-title">QueueLess — Founder & Lead Engineer</div>
+              <div class="exp-co">Virtual queue management platform</div>
+            </div>
+            <div class="exp-date">2024 — Present</div>
+          </div>
+          <ul>
+            <li>Architected and built a real-time queue platform (React, TypeScript, Node.js, PostgreSQL, WebSockets).</li>
+            <li>Designed an event-driven update layer delivering sub-second position updates to thousands of concurrent users.</li>
+            <li>Reduced average in-branch wait times by 40% during pilot deployment.</li>
+          </ul>
+        </div>
+        <div class="exp-item">
+          <div class="exp-top">
+            <div>
+              <div class="exp-title">SkillProof — Lead Engineer</div>
+              <div class="exp-co">Community repair marketplace</div>
+            </div>
+            <div class="exp-date">2026 — Present(Done)</div>
+          </div>
+          <ul>
+            <li>Built the bidding and job-claiming engine with transactional, race-condition-free PostgreSQL design.</li>
+            <li>Co-designed the mobile-first UI; launched with 120 verified technicians in the first neighborhood.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h4><i data-lucide="graduation-cap"></i> Education</h4>
+        <div class="exp-item">
+          <div class="exp-top">
+            <div class="exp-title">BSc. Computer Science</div>
+            <div class="exp-date">2023 — 2026</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h4><i data-lucide="wrench"></i> Skills</h4>
+        <div class="r-skills">
+          <span class="badge">TypeScript</span><span class="badge">React</span>
+          <span class="badge">Node.js</span><span class="badge">Express</span>
+          <span class="badge">PostgreSQL</span><span class="badge">Prisma</span>
+          <span class="badge">WebSockets</span><span class="badge">REST API Design</span>
+          <span class="badge">Docker</span><span class="badge">Git & CI/CD</span>
+        </div>
+      </section>
+
+      <div class="r-links">
+      </div>
+    </div>
+  </div>
+
+<script>
+  lucide.createIcons();
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  /* ---------- Seamless marquee loop ---------- */
+  const track = document.getElementById("marqueeTrack");
+  track.innerHTML += track.innerHTML;
+
+  /* ---------- Scroll progress bar ---------- */
+  const progress = document.getElementById("progress");
+  const onScroll = () => {
+    const h = document.documentElement;
+    progress.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + "%";
+  };
+  document.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Custom cursor glow ---------- */
+  const glow = document.getElementById("cursor-glow");
+  let gx = innerWidth / 2, gy = innerHeight / 2, tx = gx, ty = gy;
+  document.addEventListener("mousemove", (e) => { tx = e.clientX; ty = e.clientY; }, { passive: true });
+  (function follow() {
+    gx += (tx - gx) * 0.08; gy += (ty - gy) * 0.08;
+    glow.style.transform = `translate(${gx - 250}px, ${gy - 250}px)`;
+    requestAnimationFrame(follow);
+  })();
+
+  /* ================= ANIMATED TERMINAL ================= */
+  const termBody = document.getElementById("terminalBody");
+  const termScript = [
+    { cmd: "whoami", out: "frances — Full-Stack Developer & Software Engineer", cls: "t-out" },
+    { cmd: "cat skills.json", out: '[ "TypeScript", "React", "Node.js", "PostgreSQL", "WebSockets" ]', cls: "t-out" },
+    { cmd: "uptime --career", out: "5+ yrs · 20+ projects shipped · 2 products live", cls: "t-out dim" },
+    { cmd: "npx ship-it --production", out: "✓ Build passed   ✓ Deployed   ✓ 99.9% uptime", cls: "t-out ok" },
+  ];
+  const TYPE_SPEED = 55, OUT_PAUSE = 950, LOOP_PAUSE = 4200;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  async function runTerminal() {
+    while (true) {
+      termBody.innerHTML = "";
+      for (const step of termScript) {
+        const line = document.createElement("div");
+        line.className = "t-line";
+        line.innerHTML = '<span class="t-prompt">$ </span><span class="t-cmd"></span><span class="t-cursor"></span>';
+        termBody.appendChild(line);
+        const cmdSpan = line.querySelector(".t-cmd");
+        for (const ch of step.cmd) { cmdSpan.textContent += ch; await sleep(TYPE_SPEED); }
+        await sleep(320);
+        line.querySelector(".t-cursor").remove();
+        const out = document.createElement("div");
+        out.className = "t-line " + step.cls;
+        out.textContent = step.out;
+        termBody.appendChild(out);
+        await sleep(OUT_PAUSE);
+      }
+      const idle = document.createElement("div");
+      idle.className = "t-line";
+      idle.innerHTML = '<span class="t-prompt">$ </span><span class="t-cursor"></span>';
+      termBody.appendChild(idle);
+      await sleep(LOOP_PAUSE);
+    }
+  }
+  runTerminal();
+  document.getElementById("terminal").addEventListener("click", () => { termBody.innerHTML = ""; runTerminal(); });
+
+  /* ---------- 3D tilt ---------- */
+  document.querySelectorAll(".tilt-card").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform =
+        `perspective(1000px) rotateX(${(-py * 9).toFixed(2)}deg) rotateY(${(px * 11).toFixed(2)}deg) translateY(-8px)`;
+      card.style.setProperty("--mx", `${((px + 0.5) * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${((py + 0.5) * 100).toFixed(1)}%`);
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)";
+    });
+  });
+
+  /* ---------- Scroll reveal ---------- */
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); }
+    }),
+    { threshold: 0.12, rootMargin: "-60px" }
+  );
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+  /* ================= MODALS (case study + resume) ================= */
+  const caseStudies = {
+    queueless: {
+      tag: "Case Study · QueueLess", title: "QueueLess",
+      problem: "Clinics, banks, and service centers lose customers to long physical lines — people arrive, see the crowd, and leave. Businesses had no visibility into demand, and customers had no way to wait without standing in line.",
+      role: "Solo full-stack engineer: product discovery, UI/UX design, architecture, backend, deployment, and ongoing maintenance.",
+      challenge: "Keeping queue positions accurate for thousands of concurrent users required sub-second broadcast of state changes. I built an event-driven WebSocket layer over PostgreSQL with optimistic UI updates on the client.",
+      outcome: "Reduced average in-branch wait time by 40% during the pilot; the platform handles 500+ daily active queues with 99.9% uptime.",
+      live: "https://queueless-frontend-4zb4.vercel.app/",
+      repo: "https://github.com/fraNCESKAY2006/Queueless-Frontend",
+    },
+    SkillProof: {
+      tag: "Case Study · SkillProof", title: "SkillProof",
+      problem: "Finding a trustworthy repair technician in local communities is a gamble — no verified identities, no transparent pricing, no accountability after the job.",
+      role: "Lead engineer on a two-person team: designed the data model, built the API and the bidding engine, and co-designed the mobile-first UI.",
+      challenge: "The bidding system needed to be race-condition-free — two technicians submitting simultaneously couldn't both win the same job. I used transactional job claiming with row-level locking and idempotent endpoints.",
+      outcome: "Launched with 120 verified technicians; average time-to-match dropped from ~2 days of phone calls to under 3 hours.",
+      live: "https://skillproof-taupe.vercel.app/",
+      repo: "https://github.com/fraNCESKAY2006/fixproof-frontend",
+    },
+
+    "School Management System": {
+      tag: "Case Study · School Management System", title: "School Management System",
+      problem: "Schools often struggle with managing student records, attendance, and academic performance efficiently. Manual processes lead to errors and delays.",
+      role: "Full-stack developer: designed the database schema, implemented the backend with Django, and created a user-friendly frontend interface.",
+      challenge: "Ensuring data integrity and real-time updates across multiple users while maintaining a responsive UI.",
+      outcome: "Streamlined school administration, reduced paperwork, and improved data accuracy. Teachers and administrators can now access student information in real-time.",
+      live: "https://techgirl101.pythonanywhere.com/",
+      repo: "https://github.com/fraNCESKAY2006/School-Management-System",
+    },
+
+    ExamAI: {
+      tag: "Case Study · ExamAI", title: "ExamAI",
+      problem: "Students preparing for exams often lack personalized study plans and intelligent practice questions, leading to inefficient learning.",
+      role: "Full-stack developer: integrated AI-powered features, designed the frontend with React, and implemented backend services with Next.js and Firebase.",
+      challenge: "Incorporating AI to generate relevant practice questions and provide adaptive learning paths based on student performance.",
+      outcome: "Enhanced exam preparation experience with personalized study plans and intelligent practice questions, improving student engagement and performance.",
+      live: "https://waec-xi.vercel.app/",
+      repo: "https://github.com/fraNCESKAY2006/Exam-Prep-Web"
+    },
+
+    "Prep-pal": {
+      tag: "Case Study · Prep-pal", title: "Prep-pal",
+      problem: "Students often struggle to manage their study schedules and track progress effectively, leading to suboptimal learning outcomes.",
+      role: "Full-stack developer: designed the application architecture, implemented the frontend with React, and set up backend services with Next.js and Firebase.",
+      challenge: "Creating a user-friendly interface that allows students to easily manage their study plans and monitor their progress over time.",
+      outcome: "Provided students with a personalized study assistant that helps them stay organized, track their learning progress, and improve their academic performance.",
+      live: "https://prep-pal-dusky.vercel.app/",
+      repo: "https://github.com/fraNCESKAY2006/PrepPAL",
+    },
+
+    "Neuro-Matcher": {
+      tag: "Case Study · Neuro-Matcher", title: "Neuro-Matcher",
+      problem: "Users seeking cognitive training often lack engaging and personalized exercises, leading to low adherence and limited effectiveness.",
+      role: "Full-stack developer: designed the game mechanics, implemented the frontend with React, and integrated AI features for personalized brain training exercises.",
+      challenge: "Developing an AI-powered system that adapts the difficulty of exercises based on user performance while maintaining an engaging user experience.",
+      outcome: "Delivered an interactive brain training application that provides users with personalized exercises, enhancing cognitive skills and user engagement.",
+      live: "https://neural-matcher-game-5x1s.bolt.host/",
+      repo: "https://github.com/fraNCESKAY2006/bolt-neuromatcher"
+    },
+
+    "Universal Media Extractor": {
+      tag: "Case Study · Universal Media Extractor", title: "Universal Media Extractor",
+      problem: "Users often need to extract and process various types of media content, but existing tools are limited in functionality and ease of use.",
+      role: "Full-stack developer: designed the application architecture, implemented the frontend with React, and integrated AI features for media extraction.",
+      challenge: "Creating a versatile tool that can handle different media formats and provide accurate extraction results while maintaining a user-friendly interface.",
+      outcome: "Developed an AI-powered media extraction tool that allows users to easily extract and process various types of media content, improving efficiency and user satisfaction.",
+      live: "https://universal-media-extractor.vercel.app/",
+      repo: "https://github.com/TechQueenVIP/Media-Extractor"
+    },
+
+    "3D Car Display": {
+      tag: "Case Study · 3D Car Display", title: "3D Car Display",
+      problem: "Users need an engaging, accessible way to explore a vehicle in detail from a browser without relying on static images.",
+      role: "Frontend developer: built the React interface, integrated the 3D experience, and shaped the responsive presentation.",
+      challenge: "Presenting an interactive 3D vehicle clearly across screen sizes while keeping controls intuitive and the viewing experience responsive.",
+      outcome: "Created a polished 3D car showcase that lets users explore vehicle models from multiple angles through an accessible, responsive interface.",
+      live: "https://3d-car-display.vercel.app/",
+      repo: "https://github.com/TechQueenVIP/3d-Car-Display"
+    },
+
+    "District Gym": {
+      tag: "Case Study · Boxing & Fitness", title: "Iron District",
+      problem: "Prospective members need a clear, engaging way to understand the gym's disciplines, class offering, location, and training ethos before visiting.",
+      role: "Frontend developer: built the responsive React interface and shaped the gym's visual presentation and member-facing content.",
+      challenge: "Presenting boxing, kickboxing, Muay Thai, and strength and conditioning information coherently across screen sizes while preserving the gym's strong, energetic brand.",
+      outcome: "Created a polished, responsive gym website that helps East London visitors discover classes and understand Iron District's training options and identity.",
+      live: "https://iron-gym-site.vercel.app/",
+      repo: "https://github.com/TechQueenVIP/IronGym-Site"
+    },
+
+    "Flight Booking System": {
+      tag: "Case Study · Airline & Travel", title: "Ola's Airline & Co",
+      problem: "Travellers need an approachable way to explore destinations, understand available travel services, and begin planning and booking trips.",
+      role: "Full-stack developer: built the responsive travel interface and supporting booking-oriented features.",
+      challenge: "Presenting flight, destination, travel support, and passenger service information clearly while keeping the journey intuitive across screen sizes.",
+      outcome: "Created a polished airline and travel experience that makes destination discovery and trip planning more accessible.",
+      live: "https://ola-airline-co.vercel.app/",
+      repo: "https://github.com/TechQueenVIP/OLA-CO.-AIRLINE"
+    }
+  };
+
+  const caseBackdrop = document.getElementById("modalBackdrop");
+  const resumeBackdrop = document.getElementById("resumeBackdrop");
+
+  const openBackdrop = (bd) => { bd.classList.add("open"); document.body.classList.add("modal-open"); };
+  const closeBackdrop = (bd) => { bd.classList.remove("open"); document.body.classList.remove("modal-open"); };
+
+  document.querySelectorAll(".tilt-card").forEach((card) => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".card-actions")) return;
+      const cs = caseStudies[card.dataset.project];
+      if (!cs) return;
+      document.getElementById("mTag").textContent = cs.tag;
+      document.getElementById("mTitle").textContent = cs.title;
+      document.getElementById("mProblem").textContent = cs.problem;
+      document.getElementById("mRole").textContent = cs.role;
+      document.getElementById("mChallenge").textContent = cs.challenge;
+      document.getElementById("mOutcome").textContent = cs.outcome;
+      document.getElementById("mLive").href = cs.live;
+      document.getElementById("mRepo").href = cs.repo;
+      openBackdrop(caseBackdrop);
+    });
+  });
+
+  /* "Hire me" opens the CV */
+  document.getElementById("hireBtn").addEventListener("click", () => openBackdrop(resumeBackdrop));
+
+  /* Close buttons, backdrop clicks, Escape */
+  document.querySelectorAll("[data-close]").forEach((btn) =>
+    btn.addEventListener("click", () => closeBackdrop(btn.closest(".modal-backdrop")))
+  );
+  [caseBackdrop, resumeBackdrop].forEach((bd) =>
+    bd.addEventListener("click", (e) => { if (e.target === bd) closeBackdrop(bd); })
+  );
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") [caseBackdrop, resumeBackdrop].forEach(closeBackdrop);
+  });
+
+  /* ================= CONTACT FORM → FORMSUBMIT ================= */
+  const FORMSUBMIT_URL = "https://formsubmit.co/ajax/francesmbah45@gmail.com";
+
+  const form = document.getElementById("contactForm");
+  const status = document.getElementById("formStatus");
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    status.className = "form-status";
+    status.textContent = "Sending...";
+
+    const email = form.EMAIL.value.trim();
+    if (!form.checkValidity()) {
+      status.className = "form-status err";
+      status.textContent = "Please fill in all fields with a valid email.";
+      return;
+    }
+
+    const params = new URLSearchParams({
+      EMAIL: email,
+      FNAME: form.FNAME.value.trim(),
+      MESSAGE: form.MESSAGE.value.trim(),
+      _replyto: email,
+      _subject: "New portfolio contact message",
+      _template: "table",
+      _captcha: "false",
+    });
+
+    fetch(FORMSUBMIT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
+      },
+      body: params.toString(),
+    })
+      .then((response) => {
+        return response.text().then((body) => {
+          let data;
+          try { data = JSON.parse(body); } catch { data = {}; }
+          if (!response.ok) {
+            throw new Error(data.message || `FormSubmit error (${response.status})`);
+          }
+          return data;
+        });
+      })
+      .then((data) => {
+        if (data.success === "true" || data.success === true) {
+          status.className = "form-status ok";
+          status.textContent = "Message sent! I'll get back to you soon.";
+          form.reset();
+        } else {
+          throw new Error("FormSubmit rejected the message");
+        }
+      })
+      .catch((error) => {
+        status.className = "form-status err";
+        status.textContent = error.message || "Could not send the message — please email me directly.";
+      });
+  });
+</script>
+</body>
+</html>
